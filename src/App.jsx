@@ -1,169 +1,204 @@
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  FaArrowDown,
+  FaArrowUp,
+  FaBars,
+  FaEnvelope,
+  FaExternalLinkAlt,
   FaGithub,
   FaLinkedinIn,
-  FaEnvelope,
-  FaPhoneAlt,
   FaMapMarkerAlt,
-  FaReact,
-  FaJsSquare,
-  FaHtml5,
-  FaCss3Alt,
-  FaGitAlt,
-  FaSass,
-  FaJava,
-  FaDatabase,
-  FaSun,
   FaMoon,
-  FaBars,
+  FaPhoneAlt,
+  FaSun,
   FaTimes,
-  FaExternalLinkAlt,
-  FaHome,
-  FaUser,
-  FaCode,
-  FaFolderOpen,
-  FaPaperPlane,
-  FaGraduationCap,
-  FaAward,
-  FaChartBar,
 } from "react-icons/fa";
-import { SiTypescript, SiTailwindcss, SiRedux } from "react-icons/si";
+import ObsidianScene from "./components/ObsidianScene";
+import OriginsMapSection from "./components/OriginsMapSection";
+import HourglassVisual from "./components/HourglassVisual";
+import WorksShowcase3D from "./components/WorksShowcase3D";
+import SkillsSpace3D from "./components/SkillsSpace3D";
+import ChessHobbySection from "./components/ChessHobbySection";
 import {
-  translations,
-  skillsList,
-  accentPresets,
+  chapterNav,
+  craftData,
+  mediaAssets,
+  profileInfo,
 } from "./data/portfolioData";
-import profilePic from "./assets/profile.jpg";
 import "./App.css";
 
-const skillIconsMap = {
-  react: <FaReact />,
-  js: <FaJsSquare />,
-  ts: <SiTypescript />,
-  html: <FaHtml5 />,
-  css: <FaCss3Alt />,
-  tailwind: <SiTailwindcss />,
-  redux: <SiRedux />,
-  sass: <FaSass />,
-  git: <FaGitAlt />,
-  java: <FaJava />,
-  sql: <FaDatabase />,
-  powerbi: <FaChartBar />,
-};
-
 export default function App() {
-  const [lang, setLang] = useState("en");
-  const [theme, setTheme] = useState("dark");
-  const [accentIndex, setAccentIndex] = useState(0);
-  const [activeSection, setActiveSection] = useState("home");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("portfolio-theme") || "dark";
+    } catch {
+      return "dark";
+    }
   });
-  const [formStatus, setFormStatus] = useState("");
-
-  const t = translations[lang];
-  const currentAccent = accentPresets[accentIndex];
+  const [activeId, setActiveId] = useState("home");
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("portfolio-theme", theme);
+    } catch {
+      // Ignore storage restrictions
+    }
   }, [theme]);
 
-  useEffect(() => {
-    document.documentElement.style.setProperty(
-      "--accent-primary",
-      currentAccent.primary
-    );
-    document.documentElement.style.setProperty(
-      "--accent-secondary",
-      currentAccent.secondary
-    );
-  }, [currentAccent]);
+  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+  const [lightningPulse, setLightningPulse] = useState(0);
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [formStatus, setFormStatus] = useState("");
 
+  // Temporarily lock active tab during smooth scroll after clicking a nav link
+  const clickLockRef = useRef({ id: null, until: 0 });
+  const activeChapter = chapterNav.find((c) => c.id === activeId) || chapterNav[0];
+
+  // Deterministic scroll-spy anchored to viewport reading line — never skips tall sections like Skills
   useEffect(() => {
-    const sections = ["home", "about", "skills", "projects", "contact"];
-    const handleScroll = () => {
-      const scrollPos = window.scrollY + 220;
-      for (const id of sections) {
-        const el = document.getElementById(id);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPos >= top && scrollPos < top + height) {
-            setActiveSection(id);
-            break;
-          }
+    let rafId = 0;
+
+    const updateActiveSection = () => {
+      if (Date.now() < clickLockRef.current.until && clickLockRef.current.id) {
+        return;
+      }
+
+      const scrollY = window.scrollY;
+      const vh = window.innerHeight || 800;
+      const docHeight = document.documentElement.scrollHeight;
+
+      // At the very bottom of the page, highlight the final section (Hobbies)
+      if (scrollY + vh >= docHeight - 40) {
+        setActiveId(chapterNav[chapterNav.length - 1].id);
+        return;
+      }
+
+      // Reading line ~30% down from top of viewport (below fixed 70px navbar)
+      const scrollLine = scrollY + Math.max(120, vh * 0.3);
+      let current = chapterNav[0].id;
+
+      for (const item of chapterNav) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        if (el.offsetTop <= scrollLine) {
+          current = item.id;
         }
       }
+
+      setActiveId(current);
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateActiveSection);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    updateActiveSection();
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
-  const handleNavClick = (id) => {
-    setActiveSection(id);
+  // Subtle quiet visual lightning glow while viewing Works
+  useEffect(() => {
+    if (activeChapter.element !== "thunder") return;
+    const id = setInterval(() => setLightningPulse((n) => n + 1), 7200);
+    return () => clearInterval(id);
+  }, [activeChapter.element]);
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setSelectedProject(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedProject]);
+
+  const scrollToSection = (id) => {
     setMobileMenuOpen(false);
+    setActiveId(id);
+    clickLockRef.current = { id, until: Date.now() + 950 };
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
-    const subject = encodeURIComponent(
-      `Portfolio Inquiry from ${formData.name}`
-    );
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${formData.name}`);
     const body = encodeURIComponent(
       `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
     );
-    window.location.href = `mailto:karnikita48@gmail.com?subject=${subject}&body=${body}`;
-    setFormStatus(t.contact.sentAlert);
+    window.location.href = `mailto:${profileInfo.email}?subject=${subject}&body=${body}`;
+    setFormStatus("Prepared in your email client.");
     setFormData({ name: "", email: "", message: "" });
-    setTimeout(() => setFormStatus(""), 5000);
+    setTimeout(() => setFormStatus(""), 4500);
   };
 
-  const navItems = [
-    { id: "home", label: t.nav.home, icon: <FaHome /> },
-    { id: "about", label: t.nav.about, icon: <FaUser /> },
-    { id: "skills", label: t.nav.skills, icon: <FaCode /> },
-    { id: "projects", label: t.nav.projects, icon: <FaFolderOpen /> },
-    { id: "contact", label: t.nav.contact, icon: <FaPaperPlane /> },
-  ];
-
   return (
-    <div className="portfolio-layout">
-      <header className="mobile-header">
-        <a
-          href="#home"
-          className="brand-logo"
-          onClick={(e) => {
-            e.preventDefault();
-            handleNavClick("home");
-          }}
-        >
-          Portfolio
-        </a>
+    <div className="app-shell">
+      {/* Persistent ambient 3D atmosphere */}
+      <ObsidianScene element={activeChapter.element} lightningPulse={lightningPulse} theme={theme} />
 
-        <div className="mobile-header-actions">
-          <select
-            aria-label="Select Language"
-            className="lang-select"
-            value={lang}
-            onChange={(e) => setLang(e.target.value)}
+      {/* Subtle monochrome film grain */}
+      <div className="cinema-grain" aria-hidden="true" />
+
+      {/* Subtle lightning glow overlay */}
+      <div
+        key={`flash-${lightningPulse}`}
+        className={`lightning-flash ${lightningPulse > 0 ? "pulse" : ""}`}
+        aria-hidden="true"
+      />
+
+      {/* CLEAN TOP NAVIGATION BAR */}
+      <header className="top-nav">
+        <button className="nav-brand" onClick={() => scrollToSection("home")}>
+          <span className="brand-dot" />
+          <span>NIKITA KAR</span>
+          <span className="brand-sep">/</span>
+          <span className="brand-py">PY</span>
+        </button>
+
+        <nav className="nav-links" aria-label="Portfolio sections">
+          {chapterNav.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`nav-link ${activeId === item.id ? "active" : ""}`}
+              onClick={() => scrollToSection(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="nav-right">
+          <button
+            type="button"
+            className="hud-pill theme-toggle-btn"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            title={theme === "dark" ? "Light theme" : "Dark theme"}
           >
-            <option value="en">ENGLISH</option>
-            <option value="hi">हिन्दी</option>
-            <option value="bn">বাংলা</option>
-            <option value="kn">ಕನ್ನಡ</option>
-          </select>
+            {theme === "dark" ? <FaSun /> : <FaMoon />}
+            <span className="theme-btn-text">{theme === "dark" ? "Light" : "Dark"}</span>
+          </button>
 
           <button
-            className="hamburger-btn"
-            aria-label="Toggle Menu"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            type="button"
+            className="mobile-menu-btn"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <FaTimes /> : <FaBars />}
           </button>
@@ -171,374 +206,266 @@ export default function App() {
       </header>
 
       {mobileMenuOpen && (
-        <div
-          className="sidebar-backdrop"
-          onClick={() => setMobileMenuOpen(false)}
-        />
+        <div className="mobile-nav-drawer">
+          {chapterNav.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`mobile-nav-item ${activeId === item.id ? "active" : ""}`}
+              onClick={() => scrollToSection(item.id)}
+            >
+              <span className="mobile-num">{item.numeral}</span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
       )}
 
-      <aside className={`side-navbar ${mobileMenuOpen ? "open" : ""}`}>
-        <div className="sidebar-top">
-          <div className="sidebar-profile-mini">
-            <img src={profilePic} alt="Nikita Kar" />
-            <div>
-              <h3>Nikita Kar</h3>
-              <span>Frontend Engineer</span>
+      {/* Subtle vertical side thread linking all chapters */}
+      <div className="story-thread-rail" aria-hidden="true">
+        {chapterNav.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`thread-node ${activeId === item.id ? "active" : ""}`}
+            onClick={() => scrollToSection(item.id)}
+            title={item.label}
+          />
+        ))}
+      </div>
+
+      <main className="story-flow">
+        {/* CHAPTER I: HOME — FULL-BLEED ANIMATED PORTRAIT */}
+        <section id="home" className="hero-fullbleed">
+          <div className="section-bg-photo hero-photo-pos" aria-hidden="true">
+            <img
+              src={mediaAssets.portrait}
+              alt="Monochrome portrait of Nikita Kar with silver halo ring"
+            />
+          </div>
+          <div className="hero-photo-scrim" aria-hidden="true" />
+
+          <div className="section-container hero-overlay-content">
+            <div className="hero-text-col">
+              <span className="chapter-eyebrow">HOME · BENGALURU, INDIA</span>
+              <h1 className="hero-title">{profileInfo.name}</h1>
+              <p className="hero-subtitle">{profileInfo.role}</p>
+              <p className="chapter-narration">
+                In the quiet space between raw logic and living software, I build
+                clarity out of complexity — one clean line of Python at a time.
+              </p>
+              <div className="meta-chip-row">
+                <span className="meta-chip">B.Tech CSE · 2026</span>
+                <span className="meta-chip">Python · Django · FastAPI</span>
+              </div>
+              <div className="hero-actions">
+                <button
+                  type="button"
+                  className="btn-obsidian-primary"
+                  onClick={() => scrollToSection("origins")}
+                >
+                  Explore Journey <FaArrowDown />
+                </button>
+                <button
+                  type="button"
+                  className="btn-obsidian-ghost"
+                  onClick={() => scrollToSection("contact")}
+                >
+                  Contact
+                </button>
+              </div>
             </div>
           </div>
+        </section>
 
-          <div className="sidebar-control-group">
-            <select
-              aria-label="Language Switcher"
-              className="lang-select full-width"
-              value={lang}
-              onChange={(e) => setLang(e.target.value)}
-            >
-              <option value="en">ENGLISH</option>
-              <option value="hi">हिन्दी (Hindi)</option>
-              <option value="bn">বাংলা (Bengali)</option>
-              <option value="kn">ಕನ್ನಡ (Kannada)</option>
-            </select>
+        {/* CHAPTER II: ORIGINS — FULL-BLEED BORDERLESS TRAVELING INDIA MAP */}
+        <OriginsMapSection theme={theme} />
+
+        {/* CHAPTER III: EXPERIENCE — FULL-BLEED RAIN + PHOTOREALISTIC HOURGLASS */}
+        <section id="experience" className="story-section fullbleed-section">
+          <div className="section-bg-photo" aria-hidden="true">
+            <img src={mediaAssets.rain} alt="" />
           </div>
+          <div className="section-bg-scrim scrim-strong" aria-hidden="true" />
 
-          <nav className="sidebar-nav-links">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                className={`nav-link-btn ${
-                  activeSection === item.id ? "active" : ""
-                }`}
-                onClick={() => handleNavClick(item.id)}
-              >
-                <span className="nav-icon">{item.icon}</span>
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </nav>
-        </div>
+          <div className="section-container experience-grid">
+            <div className="experience-3d-col">
+              <HourglassVisual src={mediaAssets.hourglass} theme={theme} />
+            </div>
 
-        <div className="sidebar-bottom">
-          <div className="theme-toggle-row">
-            <span className="control-label">{t.controls.theme}</span>
-            <button
-              className="theme-mode-btn"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              aria-label="Toggle Dark or Light Mode"
-            >
-              {theme === "dark" ? (
-                <>
-                  <FaSun /> Light
-                </>
-              ) : (
-                <>
-                  <FaMoon /> Dark
-                </>
-              )}
-            </button>
+            <div className="experience-content-col">
+              <span className="chapter-eyebrow">CHAPTER III · EXPERIENCE</span>
+              <h2 className="chapter-title">{craftData.title}</h2>
+              <p className="chapter-narration">{craftData.narration}</p>
+
+              {/* Box-free flowing sand-thread timeline synced visually with the Hourglass */}
+              <div className="sand-timeline">
+                <div className="sand-timeline-line" aria-hidden="true">
+                  <span className="sand-flow-spark" />
+                </div>
+
+                {craftData.cards.map((item, idx) => (
+                  <article key={item.title} className="sand-milestone">
+                    <span className="sand-node" aria-hidden="true" />
+                    <div className="sand-milestone-body">
+                      <div className="sand-meta-row">
+                        <span className="sand-index">0{idx + 1}</span>
+                        <span className="sand-tag">{item.tag}</span>
+                      </div>
+                      <h3>{item.title}</h3>
+                      <p>{item.detail}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
+        </section>
 
-          <div className="color-picker-row">
-            <span className="control-label">{t.controls.accent}</span>
-            <div className="color-swatches">
-              {accentPresets.map((preset, idx) => (
-                <button
-                  key={preset.name}
-                  className={`color-swatch ${
-                    accentIndex === idx ? "selected" : ""
-                  }`}
-                  style={{
-                    background: `linear-gradient(135deg, ${preset.primary}, ${preset.secondary})`,
-                  }}
-                  title={preset.name}
-                  aria-label={preset.name}
-                  onClick={() => setAccentIndex(idx)}
+        {/* CHAPTER IV: WORKS — INTERACTIVE 3D PERSPECTIVE SHOWCASE (NO BOXES) */}
+        <WorksShowcase3D onInspect={setSelectedProject} />
+
+        {/* CHAPTER V: SKILLS — FULL-WIDTH SELF-ROTATING PLANETS */}
+        <SkillsSpace3D spaceBg={mediaAssets.spaceBg} />
+
+        {/* CHAPTER VI: SIMPLE, CLEAN CONTACT SECTION (NO IMAGE) */}
+        <section id="contact" className="story-section contact-section">
+          <div className="section-container">
+            <div className="contact-grid">
+              <div className="contact-info-col">
+                <span className="chapter-eyebrow">CHAPTER VI · CONTACT</span>
+                <h2 className="chapter-title">Let&apos;s build something enduring.</h2>
+                <p className="chapter-narration">
+                  Open to Python Developer and software engineering roles. If you are
+                  building backend systems, data tools, or thoughtful products — let&apos;s connect.
+                </p>
+
+                <div className="contact-links">
+                  <a href={`mailto:${profileInfo.email}`} className="contact-line">
+                    <FaEnvelope />
+                    <span>{profileInfo.email}</span>
+                  </a>
+                  <a
+                    href={`tel:${profileInfo.phone.replace(/\s+/g, "")}`}
+                    className="contact-line"
+                  >
+                    <FaPhoneAlt />
+                    <span>{profileInfo.phone}</span>
+                  </a>
+                  <div className="contact-line muted">
+                    <FaMapMarkerAlt />
+                    <span>{profileInfo.location}</span>
+                  </div>
+                </div>
+
+                <div className="contact-socials">
+                  <a
+                    href={profileInfo.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub"
+                  >
+                    <FaGithub />
+                  </a>
+                  <a
+                    href={profileInfo.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                  >
+                    <FaLinkedinIn />
+                  </a>
+                  <button
+                    type="button"
+                    className="btn-obsidian-ghost small"
+                    onClick={() => scrollToSection("home")}
+                  >
+                    <FaArrowUp /> Back to Home
+                  </button>
+                </div>
+              </div>
+
+              <form className="obsidian-form" onSubmit={handleFormSubmit}>
+                <span className="card-tag">SEND A MESSAGE</span>
+                <input
+                  type="text"
+                  placeholder="Your name"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 />
+                <input
+                  type="email"
+                  placeholder="Your email"
+                  required
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                />
+                <textarea
+                  rows="5"
+                  placeholder="Tell me about the role, project, or idea..."
+                  required
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                />
+                <button type="submit" className="btn-obsidian-primary full">
+                  Send Message
+                </button>
+                {formStatus && <p className="form-feedback">{formStatus}</p>}
+              </form>
+            </div>
+          </div>
+        </section>
+
+        {/* CHAPTER VII (LAST): HOBBIES — HARD-MODE CHESS BOARD */}
+        <ChessHobbySection chessImage={mediaAssets.chess} />
+
+        <footer className="site-footer">
+          <span>© 2026 Nikita Kar · Python Developer</span>
+          <span>Monochrome 3D Portfolio</span>
+        </footer>
+      </main>
+
+      {/* PROJECT DETAIL MODAL */}
+      {selectedProject && (
+        <div
+          className="project-modal-backdrop"
+          onClick={() => setSelectedProject(null)}
+        >
+          <div className="project-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="modal-close"
+              onClick={() => setSelectedProject(null)}
+              aria-label="Close project detail"
+            >
+              <FaTimes />
+            </button>
+            <span className="card-tag">
+              PROJECT {selectedProject.index} · {selectedProject.category}
+            </span>
+            <h3>{selectedProject.title}</h3>
+            <p>{selectedProject.description}</p>
+            <div className="stack-tokens">
+              {selectedProject.stack.map((s) => (
+                <span key={s} className="stack-token">
+                  {s}
+                </span>
               ))}
             </div>
+            <div className="modal-actions">
+              <a
+                href={selectedProject.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-obsidian-primary"
+              >
+                <FaGithub /> View on GitHub <FaExternalLinkAlt />
+              </a>
+            </div>
           </div>
         </div>
-      </aside>
-
-      <main className="main-content">
-        {/* 1. HOME SECTION */}
-        <section id="home" className="section home-section">
-          <div className="home-grid">
-            <div className="home-text">
-              <p className="greeting-text">{t.home.greeting}</p>
-              <h1 className="hero-name">{t.home.name}</h1>
-              <h2 className="hero-role">{t.home.role}</h2>
-              <p className="hero-bio">{t.home.bio}</p>
-
-              <div className="hero-cta-group">
-                <button
-                  className="btn-primary"
-                  onClick={() => handleNavClick("projects")}
-                >
-                  {t.home.viewProjects}
-                </button>
-                <button
-                  className="btn-secondary"
-                  onClick={() => handleNavClick("contact")}
-                >
-                  {t.home.contactMe}
-                </button>
-              </div>
-
-              <div className="hero-social-icons">
-                <a
-                  href="https://github.com/karnikita48"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub Profile"
-                  className="social-icon-btn"
-                >
-                  <FaGithub />
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/nikita-kar"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn Profile"
-                  className="social-icon-btn"
-                >
-                  <FaLinkedinIn />
-                </a>
-                <a
-                  href="mailto:karnikita48@gmail.com"
-                  aria-label="Send Email"
-                  className="social-icon-btn"
-                >
-                  <FaEnvelope />
-                </a>
-              </div>
-            </div>
-
-            <div className="home-image-wrapper">
-              <div className="profile-ring">
-                <img
-                  src={profilePic}
-                  alt="Nikita Kar - Frontend Developer"
-                  className="hero-photo"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 2. ABOUT SECTION */}
-        <section id="about" className="section about-section">
-          <h2 className="section-title">{t.about.title}</h2>
-          <p className="section-subtitle">{t.about.subtitle}</p>
-
-          <div className="about-grid">
-            <div className="about-photo-card">
-              <img
-                src={profilePic}
-                alt="Nikita Kar"
-                className="about-photo"
-              />
-              <div className="about-location-badge">
-                <FaMapMarkerAlt /> {t.contact.locationValue}
-              </div>
-            </div>
-
-            <div className="about-details">
-              <p className="about-summary">{t.about.summary}</p>
-
-              <div className="about-cards-row">
-                <div className="info-box">
-                  <div className="info-box-header">
-                    <FaGraduationCap className="accent-icon" />
-                    <h3>{t.about.educationTitle}</h3>
-                  </div>
-                  <p className="info-primary">{t.about.degree}</p>
-                  <p className="info-secondary">{t.about.college}</p>
-                  <p className="info-muted">{t.about.school}</p>
-                </div>
-
-                <div className="info-box">
-                  <div className="info-box-header">
-                    <FaAward className="accent-icon" />
-                    <h3>{t.about.certTitle}</h3>
-                  </div>
-                  <ul className="cert-list">
-                    {t.about.certs.map((cert, index) => (
-                      <li key={index}>{cert}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 3. SKILLS SECTION */}
-        <section id="skills" className="section skills-section">
-          <h2 className="section-title">{t.skills.title}</h2>
-          <p className="section-subtitle">{t.skills.subtitle}</p>
-
-          <div className="skills-grid">
-            {skillsList.map((skill) => (
-              <div key={skill.name} className="skill-card">
-                <div className="skill-icon" style={{ color: skill.color }}>
-                  {skillIconsMap[skill.iconKey]}
-                </div>
-                <h3 className="skill-name">{skill.name}</h3>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* 4. PROJECTS SECTION */}
-        <section id="projects" className="section projects-section">
-          <h2 className="section-title">{t.projects.title}</h2>
-          <p className="section-subtitle">{t.projects.subtitle}</p>
-
-          <div className="projects-grid">
-            {t.projects.items.map((project, index) => (
-              <article key={index} className="project-card">
-                <div className="project-banner">
-                  <div className="project-banner-overlay">
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${project.title} GitHub Repository`}
-                      className="project-action-icon"
-                    >
-                      <FaGithub />
-                    </a>
-                    <a
-                      href={project.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${project.title} Live Demo`}
-                      className="project-action-icon"
-                    >
-                      <FaExternalLinkAlt />
-                    </a>
-                  </div>
-                </div>
-
-                <div className="project-body">
-                  <h3 className="project-title">{project.title}</h3>
-                  <p className="project-desc">{project.description}</p>
-                  <div className="project-tags">
-                    {project.tags.map((tag) => (
-                      <span key={tag} className="project-tag">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* 5. CONTACT SECTION */}
-        <section id="contact" className="section contact-section">
-          <h2 className="section-title">{t.contact.title}</h2>
-
-          <div className="contact-wrapper">
-            <div className="contact-info-column">
-              <h3 className="contact-heading">{t.contact.heading}</h3>
-              <p className="contact-description">{t.contact.description}</p>
-
-              <div className="contact-cards">
-                <a
-                  href="mailto:karnikita48@gmail.com"
-                  className="contact-detail-card"
-                >
-                  <span className="contact-card-icon">
-                    <FaEnvelope />
-                  </span>
-                  <div>
-                    <h4>{t.contact.emailLabel}</h4>
-                    <p>karnikita48@gmail.com</p>
-                  </div>
-                </a>
-
-                <a href="tel:+916009067532" className="contact-detail-card">
-                  <span className="contact-card-icon">
-                    <FaPhoneAlt />
-                  </span>
-                  <div>
-                    <h4>{t.contact.phoneLabel}</h4>
-                    <p>+91 6009067532</p>
-                  </div>
-                </a>
-
-                <div className="contact-detail-card">
-                  <span className="contact-card-icon">
-                    <FaMapMarkerAlt />
-                  </span>
-                  <div>
-                    <h4>{t.contact.locationLabel}</h4>
-                    <p>{t.contact.locationValue}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="contact-social-row">
-                <a
-                  href="https://github.com/karnikita48"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub"
-                >
-                  <FaGithub />
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/nikita-kar"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn"
-                >
-                  <FaLinkedinIn />
-                </a>
-                <a href="mailto:karnikita48@gmail.com" aria-label="Email">
-                  <FaEnvelope />
-                </a>
-              </div>
-            </div>
-
-            <form className="contact-form-card" onSubmit={handleFormSubmit}>
-              <input
-                type="text"
-                placeholder={t.contact.formName}
-                required
-                value={formData.name}
-                onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
-                }
-              />
-              <input
-                type="email"
-                placeholder={t.contact.formEmail}
-                required
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
-              />
-              <textarea
-                rows="5"
-                placeholder={t.contact.formMessage}
-                required
-                value={formData.message}
-                onChange={(e) =>
-                  setFormData({ ...formData, message: e.target.value })
-                }
-              />
-              <button type="submit" className="btn-submit-gradient">
-                {t.contact.sendBtn}
-              </button>
-              {formStatus && <p className="form-status-msg">{formStatus}</p>}
-            </form>
-          </div>
-        </section>
-      </main>
+      )}
     </div>
   );
 }
