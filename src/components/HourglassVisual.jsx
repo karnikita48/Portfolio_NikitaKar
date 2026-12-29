@@ -2,13 +2,8 @@ import { useEffect, useRef } from "react";
 
 // Photorealistic monochrome obsidian-and-glass hourglass with a delicate
 // real-time falling silver-sand stream overlay inside the glass waist.
-export default function HourglassVisual({ src, theme = "dark" }) {
+export default function HourglassVisual({ src }) {
   const canvasRef = useRef(null);
-  const themeRef = useRef(theme);
-
-  useEffect(() => {
-    themeRef.current = theme;
-  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -33,14 +28,11 @@ export default function HourglassVisual({ src, theme = "dark" }) {
       rafId = requestAnimationFrame(draw);
       ctx.clearRect(0, 0, w, h);
 
-      const isLight = themeRef.current === "light";
-      const rgb = isLight ? "18,22,28" : "255,255,255";
-
-      // Subtle falling sand thread aligned cleanly to the glass waist
+      // Subtle falling white sand thread aligned cleanly to the glass waist
       const grad = ctx.createLinearGradient(0, h * 0.485, 0, h * 0.735);
-      grad.addColorStop(0, `rgba(${rgb},${isLight ? 0.68 : 0.58})`);
-      grad.addColorStop(0.8, `rgba(${rgb},${isLight ? 0.34 : 0.28})`);
-      grad.addColorStop(1, `rgba(${rgb},0)`);
+      grad.addColorStop(0, "rgba(255,255,255,0.58)");
+      grad.addColorStop(0.8, "rgba(240,242,246,0.28)");
+      grad.addColorStop(1, "rgba(240,242,246,0)");
       ctx.fillStyle = grad;
       ctx.fillRect(w / 2 - 0.65, h * 0.485, 1.3, h * 0.25);
 
@@ -56,7 +48,7 @@ export default function HourglassVisual({ src, theme = "dark" }) {
 
         ctx.beginPath();
         ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${rgb},${g.alpha})`;
+        ctx.fillStyle = `rgba(255,255,255,${g.alpha})`;
         ctx.fill();
       }
     };

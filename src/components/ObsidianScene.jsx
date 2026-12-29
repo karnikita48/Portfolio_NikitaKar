@@ -15,19 +15,14 @@ const ATMOSPHERE_BY_ELEMENT = {
   stillness: { fog: 0.07, mistOpacity: 0.26, rainOpacity: 0.0, rippleStrength: 0.3 },
 };
 
-export default function ObsidianScene({ element = "air", lightningPulse = 0, theme = "dark" }) {
+export default function ObsidianScene({ element = "air", lightningPulse = 0 }) {
   const containerRef = useRef(null);
   const elementRef = useRef(element);
-  const themeRef = useRef(theme);
   const lightningRef = useRef(0);
 
   useEffect(() => {
     elementRef.current = element;
   }, [element]);
-
-  useEffect(() => {
-    themeRef.current = theme;
-  }, [theme]);
 
   useEffect(() => {
     if (lightningPulse > 0) {
@@ -213,27 +208,13 @@ export default function ObsidianScene({ element = "air", lightningPulse = 0, the
       distantRing.rotation.z += dt * 0.05;
       distantRing.rotation.y = -0.3 + Math.sin(elapsed * 0.12) * 0.12;
 
-      // Switch background, fog, mist & rain cleanly between Dark and Light monochrome themes
-      const isLight = themeRef.current === "light";
-      const baseHex = isLight ? 0xf2f3f6 : 0x050507;
-      scene.fog.color.setHex(baseHex);
-      mistMat.color.setHex(isLight ? 0x1e222a : 0xe8eaee);
-      mistMat.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
-      rainMat.color.setHex(isLight ? 0x2a2f3a : 0xdce0e6);
-      ringMat.color.setHex(isLight ? 0x111318 : 0xffffff);
-
       // Gentle lightning brightening of background clear color
       if (lightningRef.current > 0.01) {
-        if (isLight) {
-          const lum = 0.95 + lightningRef.current * 0.05;
-          renderer.setClearColor(new THREE.Color(lum, lum, lum), 1);
-        } else {
-          const lum = 0.02 + lightningRef.current * 0.12;
-          renderer.setClearColor(new THREE.Color(lum, lum, lum + 0.01), 1);
-        }
+        const lum = 0.02 + lightningRef.current * 0.12;
+        renderer.setClearColor(new THREE.Color(lum, lum, lum + 0.01), 1);
         lightningRef.current *= Math.exp(-dt * 4.5);
       } else {
-        renderer.setClearColor(baseHex, 1);
+        renderer.setClearColor(0x050507, 1);
       }
 
       // Mist drift

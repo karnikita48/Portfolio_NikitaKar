@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FaArrowLeft, FaArrowRight, FaExternalLinkAlt, FaGithub } from "react-icons/fa";
 import { mediaAssets, worksData } from "../data/portfolioData";
+import StormOcean3D from "./StormOcean3D";
 import powerbiImg from "../assets/projects/powerbi.jpg";
 import marksImg from "../assets/projects/marks.jpg";
 import tasksImg from "../assets/projects/tasks.jpg";
@@ -48,10 +49,11 @@ export default function WorksShowcase3D({ onInspect }) {
 
   return (
     <section id="works" className="story-section fullbleed-section works-3d-section">
-      {/* Full-bleed animated monochrome storm backdrop */}
+      {/* Stormy monochrome cloud sky + Live rolling 3D Ocean Waves & Forked Lightning */}
       <div className="section-bg-photo" aria-hidden="true">
         <img src={mediaAssets.storm} alt="" />
       </div>
+      <StormOcean3D />
       <div className="section-bg-scrim scrim-works" aria-hidden="true" />
 
       <div className="works-3d-wrapper">

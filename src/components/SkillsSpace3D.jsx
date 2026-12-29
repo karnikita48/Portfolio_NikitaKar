@@ -16,6 +16,7 @@ import {
   SiTailwindcss,
 } from "react-icons/si";
 import { FaChartBar, FaDatabase, FaFileExcel, FaServer } from "react-icons/fa";
+import Starfield3D from "./Starfield3D";
 
 const PYTHON_CORE = {
   id: "python",
@@ -77,12 +78,13 @@ export default function SkillsSpace3D({ spaceBg }) {
 
   return (
     <section id="skills" className="story-section fullbleed-section skills-full-cosmos">
-      {/* Authentic Full-Bleed Monochrome Deep-Space Starfield */}
+      {/* Authentic Monochrome Deep-Space Backdrop + Live Moving 3D Starfield */}
       {spaceBg && (
         <div className="section-bg-photo space-bg-photo" aria-hidden="true">
           <img src={spaceBg} alt="" />
         </div>
       )}
+      <Starfield3D />
       <div className="space-bg-scrim" aria-hidden="true" />
 
       {/* Full-width edge-to-edge layout — ZERO wasted side space */}

@@ -1,23 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import {
   FaArrowDown,
-  FaArrowUp,
   FaBars,
-  FaEnvelope,
   FaExternalLinkAlt,
   FaGithub,
-  FaLinkedinIn,
-  FaMapMarkerAlt,
-  FaMoon,
-  FaPhoneAlt,
-  FaSun,
   FaTimes,
 } from "react-icons/fa";
 import ObsidianScene from "./components/ObsidianScene";
+import CursorEffect from "./components/CursorEffect";
 import OriginsMapSection from "./components/OriginsMapSection";
 import HourglassVisual from "./components/HourglassVisual";
 import WorksShowcase3D from "./components/WorksShowcase3D";
 import SkillsSpace3D from "./components/SkillsSpace3D";
+import ContactSection from "./components/ContactSection";
 import ChessHobbySection from "./components/ChessHobbySection";
 import {
   chapterNav,
@@ -28,30 +23,10 @@ import {
 import "./App.css";
 
 export default function App() {
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem("portfolio-theme") || "dark";
-    } catch {
-      return "dark";
-    }
-  });
   const [activeId, setActiveId] = useState("home");
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    try {
-      localStorage.setItem("portfolio-theme", theme);
-    } catch {
-      // Ignore storage restrictions
-    }
-  }, [theme]);
-
-  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
   const [lightningPulse, setLightningPulse] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
-  const [formStatus, setFormStatus] = useState("");
 
   // Temporarily lock active tab during smooth scroll after clicking a nav link
   const clickLockRef = useRef({ id: null, until: 0 });
@@ -133,22 +108,13 @@ export default function App() {
     }
   };
 
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${formData.name}`);
-    const body = encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
-    );
-    window.location.href = `mailto:${profileInfo.email}?subject=${subject}&body=${body}`;
-    setFormStatus("Prepared in your email client.");
-    setFormData({ name: "", email: "", message: "" });
-    setTimeout(() => setFormStatus(""), 4500);
-  };
-
   return (
     <div className="app-shell">
+      {/* Aesthetic smoky cloud & stardust cursor trail (desktop only) */}
+      <CursorEffect />
+
       {/* Persistent ambient 3D atmosphere */}
-      <ObsidianScene element={activeChapter.element} lightningPulse={lightningPulse} theme={theme} />
+      <ObsidianScene element={activeChapter.element} lightningPulse={lightningPulse} />
 
       {/* Subtle monochrome film grain */}
       <div className="cinema-grain" aria-hidden="true" />
@@ -183,17 +149,6 @@ export default function App() {
         </nav>
 
         <div className="nav-right">
-          <button
-            type="button"
-            className="hud-pill theme-toggle-btn"
-            onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-            title={theme === "dark" ? "Light theme" : "Dark theme"}
-          >
-            {theme === "dark" ? <FaSun /> : <FaMoon />}
-            <span className="theme-btn-text">{theme === "dark" ? "Light" : "Dark"}</span>
-          </button>
-
           <button
             type="button"
             className="mobile-menu-btn"
@@ -279,7 +234,7 @@ export default function App() {
         </section>
 
         {/* CHAPTER II: ORIGINS — FULL-BLEED BORDERLESS TRAVELING INDIA MAP */}
-        <OriginsMapSection theme={theme} />
+        <OriginsMapSection />
 
         {/* CHAPTER III: EXPERIENCE — FULL-BLEED RAIN + PHOTOREALISTIC HOURGLASS */}
         <section id="experience" className="story-section fullbleed-section">
@@ -290,7 +245,7 @@ export default function App() {
 
           <div className="section-container experience-grid">
             <div className="experience-3d-col">
-              <HourglassVisual src={mediaAssets.hourglass} theme={theme} />
+              <HourglassVisual src={mediaAssets.hourglass} />
             </div>
 
             <div className="experience-content-col">
@@ -322,100 +277,14 @@ export default function App() {
           </div>
         </section>
 
-        {/* CHAPTER IV: WORKS — INTERACTIVE 3D PERSPECTIVE SHOWCASE (NO BOXES) */}
+        {/* CHAPTER IV: WORKS — INTERACTIVE 3D SHOWCASE OVER ROLLING OCEAN & LIGHTNING */}
         <WorksShowcase3D onInspect={setSelectedProject} />
 
-        {/* CHAPTER V: SKILLS — FULL-WIDTH SELF-ROTATING PLANETS */}
+        {/* CHAPTER V: SKILLS — FULL-WIDTH SELF-ROTATING PLANETS + 3D STARFIELD */}
         <SkillsSpace3D spaceBg={mediaAssets.spaceBg} />
 
-        {/* CHAPTER VI: SIMPLE, CLEAN CONTACT SECTION (NO IMAGE) */}
-        <section id="contact" className="story-section contact-section">
-          <div className="section-container">
-            <div className="contact-grid">
-              <div className="contact-info-col">
-                <span className="chapter-eyebrow">CHAPTER VI · CONTACT</span>
-                <h2 className="chapter-title">Let&apos;s build something enduring.</h2>
-                <p className="chapter-narration">
-                  Open to Python Developer and software engineering roles. If you are
-                  building backend systems, data tools, or thoughtful products — let&apos;s connect.
-                </p>
-
-                <div className="contact-links">
-                  <a href={`mailto:${profileInfo.email}`} className="contact-line">
-                    <FaEnvelope />
-                    <span>{profileInfo.email}</span>
-                  </a>
-                  <a
-                    href={`tel:${profileInfo.phone.replace(/\s+/g, "")}`}
-                    className="contact-line"
-                  >
-                    <FaPhoneAlt />
-                    <span>{profileInfo.phone}</span>
-                  </a>
-                  <div className="contact-line muted">
-                    <FaMapMarkerAlt />
-                    <span>{profileInfo.location}</span>
-                  </div>
-                </div>
-
-                <div className="contact-socials">
-                  <a
-                    href={profileInfo.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub"
-                  >
-                    <FaGithub />
-                  </a>
-                  <a
-                    href={profileInfo.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn"
-                  >
-                    <FaLinkedinIn />
-                  </a>
-                  <button
-                    type="button"
-                    className="btn-obsidian-ghost small"
-                    onClick={() => scrollToSection("home")}
-                  >
-                    <FaArrowUp /> Back to Home
-                  </button>
-                </div>
-              </div>
-
-              <form className="obsidian-form" onSubmit={handleFormSubmit}>
-                <span className="card-tag">SEND A MESSAGE</span>
-                <input
-                  type="text"
-                  placeholder="Your name"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                />
-                <input
-                  type="email"
-                  placeholder="Your email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                />
-                <textarea
-                  rows="5"
-                  placeholder="Tell me about the role, project, or idea..."
-                  required
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                />
-                <button type="submit" className="btn-obsidian-primary full">
-                  Send Message
-                </button>
-                {formStatus && <p className="form-feedback">{formStatus}</p>}
-              </form>
-            </div>
-          </div>
-        </section>
+        {/* CHAPTER VI: CONTACT (MATCHING EARLIER PORTFOLIO + CURSOR SPOTLIGHT) */}
+        <ContactSection />
 
         {/* CHAPTER VII (LAST): HOBBIES — HARD-MODE CHESS BOARD */}
         <ChessHobbySection chessImage={mediaAssets.chess} />

@@ -104,8 +104,7 @@ const ROUTE_SEGMENTS = [
   "M 419 345 Q 325 462 187 557",
 ];
 
-export default function OriginsMapSection({ theme = "dark" }) {
-  const isLight = theme === "light";
+export default function OriginsMapSection() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -208,26 +207,17 @@ export default function OriginsMapSection({ theme = "dark" }) {
               const isActive = st.id === active.stateId;
               const isVisited = visitedStates.has(st.id);
 
-              let fill = isLight ? "rgba(30, 34, 42, 0.08)" : "rgba(148, 156, 170, 0.13)";
-              let stroke = isLight ? "rgba(20, 24, 32, 0.32)" : "rgba(196, 204, 218, 0.34)";
+              let fill = "rgba(148, 156, 170, 0.13)";
+              let stroke = "rgba(196, 204, 218, 0.34)";
               let strokeWidth = "1.05";
 
               if (isJourney) {
-                if (isLight) {
-                  fill = isActive
-                    ? "rgba(17, 19, 24, 0.28)"
-                    : isVisited
-                    ? "rgba(30, 34, 42, 0.17)"
-                    : "rgba(30, 34, 42, 0.11)";
-                  stroke = isActive ? "#111318" : "rgba(17, 19, 24, 0.65)";
-                } else {
-                  fill = isActive
-                    ? "rgba(202, 208, 220, 0.36)"
-                    : isVisited
-                    ? "rgba(176, 184, 198, 0.22)"
-                    : "rgba(165, 172, 186, 0.16)";
-                  stroke = isActive ? "#e8ecf2" : "rgba(220, 226, 236, 0.62)";
-                }
+                fill = isActive
+                  ? "rgba(202, 208, 220, 0.36)"
+                  : isVisited
+                  ? "rgba(176, 184, 198, 0.22)"
+                  : "rgba(165, 172, 186, 0.16)";
+                stroke = isActive ? "#e8ecf2" : "rgba(220, 226, 236, 0.62)";
                 strokeWidth = isActive ? "2" : "1.45";
               }
 
@@ -254,20 +244,20 @@ export default function OriginsMapSection({ theme = "dark" }) {
                 key={`bg-base-${i}`}
                 d={d}
                 fill="none"
-                stroke={isLight ? "rgba(17, 19, 24, 0.28)" : "rgba(220, 226, 236, 0.28)"}
+                stroke="rgba(220, 226, 236, 0.28)"
                 strokeWidth="1.5"
                 strokeDasharray="4 6"
               />
             ))}
           </g>
 
-          <g filter={isLight ? undefined : "url(#whiteLoopGlow)"}>
+          <g filter="url(#whiteLoopGlow)">
             {ROUTE_SEGMENTS.slice(0, activeIdx).map((d, i) => (
               <path
                 key={`bg-lit-${i}-${activeIdx}`}
                 d={d}
                 fill="none"
-                stroke={isLight ? "#111318" : "#e8ecf2"}
+                stroke="#e8ecf2"
                 strokeWidth="2.4"
                 strokeLinecap="round"
                 className="route-draw"
@@ -293,26 +283,14 @@ export default function OriginsMapSection({ theme = "dark" }) {
                       r="18"
                       className="pin-pulse-ring"
                       fill="none"
-                      stroke={isLight ? "#111318" : "#e8ecf2"}
+                      stroke="#e8ecf2"
                       strokeWidth="1.6"
                     />
                   )}
                   <circle
                     r={isActive ? 8 : 5}
-                    fill={
-                      isLight
-                        ? isActive
-                          ? "#111318"
-                          : isVisited
-                          ? "#4b515e"
-                          : "#c5cad3"
-                        : isActive
-                        ? "#f0f2f5"
-                        : isVisited
-                        ? "#b8c0cc"
-                        : "#252932"
-                    }
-                    stroke={isLight ? "#f4f5f7" : "#07080b"}
+                    fill={isActive ? "#f0f2f5" : isVisited ? "#b8c0cc" : "#252932"}
+                    stroke="#07080b"
                     strokeWidth="2"
                   />
                   <text
