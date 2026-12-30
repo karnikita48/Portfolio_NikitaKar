@@ -1,9 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-// Photorealistic monochrome obsidian-and-glass hourglass with a delicate
-// real-time falling silver-sand stream overlay inside the glass waist.
+// Original photorealistic monochrome obsidian-and-glass hourglass floating cleanly
+// with no border, outline, or card frame. Triggers a full 360° rotation the moment
+// the cursor touches it.
 export default function HourglassVisual({ src }) {
   const canvasRef = useRef(null);
+  const spinningRef = useRef(false);
+  const spinTimerRef = useRef(null);
+  const [rotation, setRotation] = useState(0);
+
+  useEffect(() => {
+    return () => clearTimeout(spinTimerRef.current);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -57,15 +65,39 @@ export default function HourglassVisual({ src }) {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
+  const handleTouchRotate = () => {
+    if (spinningRef.current) return;
+    spinningRef.current = true;
+    setRotation((deg) => deg + 360);
+    clearTimeout(spinTimerRef.current);
+    spinTimerRef.current = setTimeout(() => {
+      spinningRef.current = false;
+    }, 1250);
+  };
+
+  const handleTransitionEnd = (e) => {
+    if (e.propertyName === "transform") {
+      clearTimeout(spinTimerRef.current);
+      spinningRef.current = false;
+    }
+  };
+
   return (
-    <div className="realistic-hourglass-wrap">
-      <img
-        src={src}
-        alt="Photorealistic monochrome obsidian and glass hourglass"
-        className="realistic-hourglass-img"
-      />
-      <canvas ref={canvasRef} className="realistic-hourglass-sand" aria-hidden="true" />
-      <div className="realistic-hourglass-vignette" aria-hidden="true" />
+    <div className="realistic-hourglass-stage">
+      <div
+        className="realistic-hourglass-wrap"
+        onPointerEnter={handleTouchRotate}
+        onTransitionEnd={handleTransitionEnd}
+        style={{ transform: `rotate(${rotation}deg)` }}
+      >
+        <img
+          src={src}
+          alt="Photorealistic monochrome obsidian and glass hourglass"
+          className="realistic-hourglass-img"
+          draggable={false}
+        />
+        <canvas ref={canvasRef} className="realistic-hourglass-sand" aria-hidden="true" />
+      </div>
     </div>
   );
 }

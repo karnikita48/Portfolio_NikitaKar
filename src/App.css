@@ -1414,16 +1414,30 @@
   margin-top: 0.6rem;
 }
 
-/* --- EXPERIENCE: PHOTOREALISTIC MONOCHROME HOURGLASS --- */
-.realistic-hourglass-wrap {
+/* --- EXPERIENCE: ORIGINAL BORDERLESS 360° ROTATING HOURGLASS --- */
+.realistic-hourglass-stage {
   position: relative;
   width: 100%;
   max-width: 390px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.realistic-hourglass-wrap {
+  position: relative;
+  width: 100%;
   aspect-ratio: 3 / 4;
-  border-radius: 22px;
-  overflow: hidden;
-  background: #050507;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.82);
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  cursor: pointer;
+  transform-origin: center center;
+  transition: transform 1.2s cubic-bezier(0.45, 0, 0.25, 1);
+  will-change: transform;
+  -webkit-mask-image: radial-gradient(ellipse 46% 49% at 50% 50%, #000 78%, transparent 100%);
+  mask-image: radial-gradient(ellipse 46% 49% at 50% 50%, #000 78%, transparent 100%);
 }
 
 .realistic-hourglass-img {
@@ -1431,7 +1445,10 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(100%) contrast(1.08);
+  border: none;
+  outline: none;
+  filter: grayscale(100%) contrast(1.1);
+  user-select: none;
 }
 
 .realistic-hourglass-sand {
@@ -1441,13 +1458,6 @@
   height: 100%;
   pointer-events: none;
   mix-blend-mode: screen;
-}
-
-.realistic-hourglass-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 48%, rgba(5, 5, 7, 0.72) 100%);
 }
 
 .india-journey-grid {
@@ -1996,12 +2006,14 @@
 }
 
 .chess-board-card {
-  padding: 1.35rem;
-  border-radius: 20px;
-  background: rgba(12, 14, 19, 0.92);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-raised);
-  backdrop-filter: blur(12px);
+  padding: 1.4rem 1.45rem 1.25rem;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(18, 20, 27, 0.94), rgba(8, 10, 14, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 32px 72px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
 }
 
 .board-toolbar {
@@ -2009,7 +2021,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.85rem;
   flex-wrap: wrap;
 }
 
@@ -2028,9 +2040,18 @@
   height: 11px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.28);
 }
-.turn-indicator.white { background: #f5f6f8; }
-.turn-indicator.black { background: #14161c; }
+.turn-indicator.white { background: linear-gradient(135deg, #ffffff, #aeb6c4); }
+.turn-indicator.black { background: linear-gradient(135deg, #3c424f, #090b0f); }
+.turn-indicator.pulsing {
+  animation: turnPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes turnPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.55; }
+}
 
 .board-actions { display: flex; gap: 0.5rem; }
 
@@ -2054,57 +2075,175 @@
 .mini-pill:hover { border-color: var(--white); color: var(--white); }
 .mini-pill.active { background: var(--white); color: var(--void); border-color: var(--white); }
 
+/* Captured pieces material trays */
+.captured-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 26px;
+  padding: 0.18rem 0.25rem;
+  margin-bottom: 0.45rem;
+}
+
+.captured-strip.bottom {
+  margin-bottom: 0;
+  margin-top: 0.7rem;
+}
+
+.captured-side-label {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  color: var(--silver-muted);
+  min-width: 44px;
+}
+
+.captured-pieces {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.12rem;
+  flex: 1;
+}
+
+.captured-empty {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: rgba(255, 255, 255, 0.24);
+}
+
+.captured-mini {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.88;
+}
+
+.captured-mini .chess-piece-svg {
+  width: 100%;
+  height: 100%;
+  filter: none;
+}
+
+.material-badge {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  padding: 0.15rem 0.46rem;
+  border-radius: 999px;
+  color: var(--void);
+  background: linear-gradient(135deg, #f3f5f8, #bfc7d4);
+}
+
+/* Flat 2D Board Wrapper */
+.chess-2d-wrap {
+  position: relative;
+  width: 100%;
+  margin: 0.35rem 0 0.25rem;
+}
+
+/* Strictly equal 8x8 flat 2D black-and-white grid */
 .chess-board {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  box-sizing: border-box;
 }
 
 .chess-square {
   position: relative;
-  border: none;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  margin: 0;
   padding: 0;
+  border: none;
+  overflow: hidden;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: filter 0.15s ease;
+  transition: background-color 0.12s ease;
 }
 
-.chess-square.light { background: #cfd4dc; }
-.chess-square.dark { background: #20242d; }
-.chess-square.last-move.light { background: #b5bcc8; }
-.chess-square.last-move.dark { background: #313745; }
-.chess-square.selected {
-  outline: 2px solid #ffffff;
-  outline-offset: -2px;
-  background: #525968 !important;
+/* High-contrast flat monochrome squares so both White & Black pieces pop */
+.chess-square.light {
+  background: #eceef1;
 }
-.chess-square:hover { filter: brightness(1.08); }
-.chess-square.target-capture { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.92); }
+
+.chess-square.dark {
+  background: #595e66;
+}
+
+.chess-square.last-move.light {
+  background: #ced4de;
+}
+
+.chess-square.last-move.dark {
+  background: #767e8b;
+}
+
+.chess-square.selected.light {
+  background: #bfc6d2 !important;
+  box-shadow: inset 0 0 0 2.5px #111318;
+}
+
+.chess-square.selected.dark {
+  background: #818996 !important;
+  box-shadow: inset 0 0 0 2.5px #ffffff;
+}
+
+.chess-square.drag-hover {
+  box-shadow: inset 0 0 0 3px #ffffff;
+}
+
 .chess-square.in-check {
-  box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.95), inset 0 0 0 3px #ffffff;
-  animation: checkPulse 1.2s ease-in-out infinite;
+  box-shadow:
+    inset 0 0 18px rgba(255, 255, 255, 0.92),
+    inset 0 0 0 3px #ffffff !important;
+  animation: checkPulse 1.15s ease-in-out infinite;
 }
 
 @keyframes checkPulse {
   0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.3); }
+  50% { filter: brightness(1.18); }
 }
 
+/* Classic flat Neo legal-move dot & capture ring */
 .move-dot {
   position: absolute;
-  width: 24%;
-  height: 24%;
+  width: 28%;
+  height: 28%;
   border-radius: 50%;
-  background: rgba(12, 14, 18, 0.45);
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: rgba(15, 18, 24, 0.28);
   pointer-events: none;
+}
+
+.chess-square.dark .move-dot {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.capture-ring {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 4px solid rgba(15, 18, 24, 0.28);
+  pointer-events: none;
+}
+
+.chess-square.dark .capture-ring {
+  border-color: rgba(255, 255, 255, 0.38);
 }
 
 .coord-rank,
@@ -2112,32 +2251,85 @@
   position: absolute;
   font-family: var(--font-mono);
   font-size: 0.58rem;
-  font-weight: 500;
+  font-weight: 700;
+  line-height: 1;
   pointer-events: none;
-  opacity: 0.62;
+  z-index: 2;
 }
 .coord-rank { top: 3px; left: 4px; }
-.coord-file { bottom: 2px; right: 4px; }
+.coord-file { bottom: 2.5px; right: 4px; }
 .chess-square.light .coord-rank,
-.chess-square.light .coord-file { color: #161920; }
+.chess-square.light .coord-file { color: #595e66; }
 .chess-square.dark .coord-rank,
-.chess-square.dark .coord-file { color: #e2e5ea; }
+.chess-square.dark .coord-file { color: #eceef1; }
+
+/* Flat crisp 2D piece wrapper */
+.chess-piece-wrap {
+  position: relative;
+  width: 88%;
+  height: 88%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.chess-piece-wrap.draggable {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.chess-piece-wrap.draggable:active {
+  cursor: grabbing;
+}
 
 .chess-piece-svg {
-  width: 78%;
-  height: 78%;
+  width: 100%;
+  height: 100%;
   display: block;
   pointer-events: none;
-  transition: transform 0.16s ease;
-  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
 }
-.chess-square:hover .chess-piece-svg { transform: scale(1.08); }
+
+/* Match complete overlay */
+.chess-gameover-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 6, 9, 0.72);
+  backdrop-filter: blur(4px);
+  border-radius: 6px;
+}
+
+.chess-gameover-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1.5rem 2rem;
+  border-radius: 16px;
+  background: rgba(14, 16, 22, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+  text-align: center;
+}
+
+.chess-gameover-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--white);
+}
 
 .move-log {
-  margin-top: 1rem;
-  padding: 0.75rem 1rem;
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.95rem;
   border-radius: 10px;
-  background: rgba(7, 8, 11, 0.85);
+  background: rgba(7, 8, 11, 0.88);
   border: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -2392,7 +2584,7 @@
     opacity: 0.72;
   }
 
-  .realistic-hourglass-wrap {
+  .realistic-hourglass-stage {
     max-width: 310px;
     margin: 0 auto;
   }
@@ -2520,7 +2712,7 @@
     opacity: 0.6;
   }
 
-  .realistic-hourglass-wrap {
+  .realistic-hourglass-stage {
     max-width: 260px;
   }
 
